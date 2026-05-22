@@ -6,7 +6,8 @@ This folder bootstraps a local multi-agent coding workflow for Pi.
 
 1. Read `.pi/AGENTS.md` for the captain/scout rules.
 2. Read `docs/local-captain-nvim-tutorial.md` for the tmux + Neovim workflow.
-3. Use `.agent_notes/` as the handoff folder between agents.
+3. Read `docs/neovim-git-graph.md` for the installed Neovim Git graph keymaps.
+4. Use `.agent_notes/` as the handoff folder between agents.
 
 ## Main idea
 

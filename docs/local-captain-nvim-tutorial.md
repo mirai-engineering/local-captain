@@ -212,25 +212,27 @@ Create .agent_notes/handoff_to_captain.md with a compact implementation brief.
 
 Then give only the handoff to the captain.
 
-## 6. Git from Neovim: VS Code-like graph recommendation
+## 6. Git from Neovim: VS Code-like graph
 
-This setup does **not** install or configure a Neovim git graph plugin for you. Treat this as your next manual Neovim improvement.
+The Neovim git graph setup is now installed in your user Neovim config. See:
 
-Recommended path when you are ready:
+```text
+docs/neovim-git-graph.md
+```
 
-1. **Beginner-friendly graph/log UI:** install `lazygit` and use it from a Neovim terminal or through a plugin such as `lazygit.nvim`.
-2. **Neovim-native diff/history:** add `diffview.nvim` for visual file history and diff review.
-3. **Full Git UI inside Neovim:** consider `Neogit` if you want a Magit-like workflow.
+Main keymaps inside Neovim:
 
-For now, use the shell pane:
+- `<space>gg` — open Git graph for all branches.
+- `<space>gd` — open Diffview for current changes.
+- `<space>gq` — close Diffview.
+
+You can still use the shell pane for quick commands:
 
 ```sh
 git status
 git diff --stat
 git log --oneline --graph --decorate --all -n 30
 ```
-
-Later, make your Neovim git UI look closer to VS Code by adding one of the plugin paths above yourself.
 
 ## 7. Safety checklist
 
