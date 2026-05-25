@@ -14,3 +14,10 @@
   - session: .agent_notes/runs/2026-05-25T21-23-49-404Z-code/helper-session.jsonl
   - mode: plannotator
   - task: well in that case lets create a plan to make everything more efficient. I dont think we need an option to have more than 4 pannels. 4 after starting `/cap-start` where the first two on top are terminal + nvim. the bottom is first one big pa
+- 2026-05-25T21:48:16.663Z — cap-spy/docs-research → .agent_notes/docs_research.md
+  - run: .agent_notes/runs/2026-05-25T21-48-16-663Z-spy
+  - prompt: .agent_notes/runs/2026-05-25T21-48-16-663Z-spy/helper-prompt.md
+  - follow-up: .agent_notes/runs/2026-05-25T21-48-16-663Z-spy/captain-followup.md
+  - session: .agent_notes/runs/2026-05-25T21-48-16-663Z-spy/helper-session.jsonl
+  - mode: yolo
+  - task: inspect this repo and the "local-captain" extension of `Pi` and tell me if I can switch between models while in the captain mode

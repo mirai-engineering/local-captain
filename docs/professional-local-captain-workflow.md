@@ -73,7 +73,7 @@ Good fits:
 - turning scattered notes into a concise captain brief;
 - comparing implementation approaches before choosing one.
 
-The output should be a concise summary plus next steps, not a code change unless the original task explicitly asks for a docs/repo update.
+The output should appear directly in the captain terminal as a concise summary plus next steps. The `.agent_notes/docs_research.md` file is the scout's backing note/debug artifact; the user should not have to open it to get the answer. Do not make a code change unless the original task explicitly asks for a docs/repo update.
 
 For planning-heavy work, request Plannotator explicitly:
 
