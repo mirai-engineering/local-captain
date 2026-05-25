@@ -1,0 +1,27 @@
+{
+  "runId": "2026-05-25T21-23-49-404Z-code",
+  "createdAt": "2026-05-25T21:23:49.404Z",
+  "projectRoot": "/Users/brunocopa/Public/Git/Mirai/Local_Captain",
+  "workflow": "code",
+  "command": "cap-code",
+  "continuationMode": "plannotator",
+  "scoutRole": "repo-scout",
+  "captainName": "code",
+  "task": "well in that case lets create a plan to make everything more efficient. I dont think we need an option to have more than 4 pannels. 4 after starting `/cap-start` where the first two on top are terminal + nvim. the bottom is first one big pannel for `Pi`, and the 4th comes after using a specific captain inside of it, getting the 2x2 grid. this is perfect. i think there is no need to allow more than \"one sub-pannel once gemma is triggered\" like if someone triggers any captain from a main tmux session. do you know what I mean?",
+  "notePath": ".agent_notes/scout.md",
+  "captainPaneId": "%0",
+  "split": "horizontal",
+  "brain": "scout",
+  "paths": {
+    "runDir": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-23-49-404Z-code",
+    "manifest": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-23-49-404Z-code/manifest.json",
+    "status": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-23-49-404Z-code/status.json",
+    "result": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-23-49-404Z-code/result.json",
+    "deliveryClaim": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-23-49-404Z-code/delivery.claim",
+    "delivered": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-23-49-404Z-code/delivered.json",
+    "helperPrompt": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-23-49-404Z-code/helper-prompt.md",
+    "captainFollowup": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-23-49-404Z-code/captain-followup.md",
+    "session": ".agent_notes/runs/2026-05-25T21-23-49-404Z-code/helper-session.jsonl",
+    "wrapper": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-23-49-404Z-code/run-helper.sh"
+  }
+}

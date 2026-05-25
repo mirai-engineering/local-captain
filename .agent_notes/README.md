@@ -17,6 +17,10 @@ This directory is the coordination layer for the local captain workflow.
 - `review.md` — read-only review of current git diff.
 - `handoff_to_captain.md` — compressed implementation brief.
 
+## Run directories
+
+Scout-first `/cap-code`, `/cap-spy`, `/cap-test`, and `/cap-rev` runs create `.agent_notes/runs/<run-id>/` with the helper prompt, captain follow-up, session log path, wrapper script, status/result JSON, and delivery marker. See `docs/local-captain-lifecycle.md` for debugging failed handoffs.
+
 ## Templates
 
 Templates live in `templates/`:

@@ -2,46 +2,53 @@
 
 This setup is for a practical local-agent workflow:
 
-- **Captain**: strong coding model, owns implementation.
-- **Scout**: lightweight model, explores/researches/reviews and writes `.agent_notes/` files.
+- **Captain**: strong coding model, owns implementation and final decisions.
+- **Role workflows**: code, spy/research, test, and review workflows exposed by `/cap-code`, `/cap-spy`, `/cap-test`, and `/cap-rev`.
+- **Scout-gemma**: lightweight read-only model that gathers initial context and writes `.agent_notes/` files.
 - **Neovim**: your editor.
-- **tmux**: your cockpit for multiple panes.
+- **tmux**: your cockpit for visible panes.
 
-The point is not "many agents." The point is to keep the captain focused by giving it compact handoffs.
+The point is not "many agents." The point is to keep the captain focused by giving it compact handoffs. See also `docs/professional-local-captain-workflow.md` and `docs/ollama-local-models.md`.
 
 ## 1. Basic tmux layout
 
 From the project root:
 
 ```sh
-tmux new -s local-captain
+tmux new -A -s local-captain
+pi
 ```
 
-Create panes:
+Inside Pi, create the managed layout:
 
-- `Ctrl-b %` for a vertical split.
-- `Ctrl-b "` for a horizontal split.
-- `Ctrl-b` + arrow keys to move.
+```text
+/cap-start
+```
 
-Suggested default layout:
+The extension creates the preferred layout for you:
 
 ```text
 ┌──────────────────────────────┬──────────────────────────────┐
-│ Neovim                       │ Captain Pi                   │
-│ nvim .                       │ strong coding model          │
-├──────────────────────────────┼──────────────────────────────┤
-│ Scout Pi                     │ Shell / tests / git          │
-│ lightweight model            │                              │
-└──────────────────────────────┴──────────────────────────────┘
+│ Neovim                       │ Shell / tests / git          │
+│ nvim .                       │                              │
+├──────────────────────────────┴──────────────────────────────┤
+│ Captain Pi                                                   │
+│ strong model + /cap-* commands                               │
+└──────────────────────────────────────────────────────────────┘
 ```
 
-Use more scout panes only when the jobs are independent.
+When you run `/cap-code`, `/cap-spy`, `/cap-test`, or `/cap-rev`, a visible helper Pi pane is added to the bottom agent row. It defaults to scout-gemma context gathering unless you use `--no-scout`. When the helper note is non-empty and stable for one polling interval, or when the helper exits, Local Captain sends a role-specific follow-up prompt back to the original captain pane exactly once. Default/yolo mode continues into the requested role objective automatically; add `-p` for Plannotator human-in-the-loop planning.
 
-Good reasons for an extra scout pane:
+Keep the captain pane idle while a helper is running; otherwise the follow-up prompt may arrive in the middle of whatever you typed. Each run creates `.agent_notes/runs/<run-id>/`; see `docs/local-captain-lifecycle.md` for debugging failed handoffs.
 
-- one scout maps repo code while another researches official docs;
-- one scout triages test logs while the captain keeps implementation context;
-- one scout reviews the git diff after the captain finishes.
+Use more helper panes only when the jobs are independent.
+
+Good reasons for an extra helper pane:
+
+- scout-gemma maps repo code before the dev captain implements;
+- docs research gathers official API context;
+- test triage reads long logs;
+- review independently checks a finished diff.
 
 Bad reason:
 
@@ -69,85 +76,60 @@ Useful habit: keep Neovim for human editing and let Pi explain proposed changes 
 
 ## 3. Start the captain pane
 
-In the captain pane, start Pi with the stronger coding model you normally use.
-
-If your Pi config already chooses Qwen, this can be:
+The main pane is the captain pane. Start Pi normally:
 
 ```sh
-pi --append-system-prompt .pi/AGENTS.md
+pi
 ```
 
-If you need to be explicit, adapt the provider/model names to your machine:
-
-```sh
-pi --model '<your-qwen-coding-model>' --skill .pi/skills --append-system-prompt .pi/AGENTS.md
-```
-
-Captain prompt pattern:
+Then create the layout:
 
 ```text
-You are the captain. Before editing, read any relevant notes in .agent_notes/.
-State which scout findings you used. Keep the implementation scoped.
+/cap-start
 ```
 
-## 4. Start the scout pane
+The extension passes `.pi/AGENTS.md` and `.pi/skills` to helper panes automatically.
 
-In the scout pane, start Pi with the lightweight model.
+## 4. Start helper panes with `/cap-*`
 
-Example pattern:
-
-```sh
-pi --model '<your-gemma-scout-model>' --skill .pi/skills --append-system-prompt .pi/AGENTS.md
-```
-
-Scout prompt example:
+You normally do not start scout panes by hand. Use role-captain commands:
 
 ```text
-/skill:repo-scout
-You are the repo scout. Do not edit source files.
-Map the code paths related to <task>.
-Write findings to .agent_notes/scout.md.
+/cap-code Implement <feature/bug> after mapping the relevant files.
+/cap-spy Map or research <library/API/topic> and write concise notes.
+/cap-test Read tmp/test_output.log and identify the first meaningful failure.
+/cap-rev Review the current git diff for bugs, tests, and docs gaps.
 ```
 
-The scout should write a note, not implementation.
+Default behavior uses scout-gemma for initial context gathering and then captain continuation. Use direct captain mode only when the plan is already known:
+
+```text
+/cap-code --no-scout -b cap Implement the approved plan from .agent_notes/handoff_to_captain.md.
+```
+
+Use Plannotator mode when you want a browser-reviewed plan before implementation:
+
+```text
+/cap-code -p Implement <feature/bug> after creating and submitting a plan.
+```
 
 ## 5. Common workflows
 
 ### A. Repo discovery before implementation
 
-Scout pane:
-
 ```text
-/skill:repo-scout
-Map the files and flow related to <feature/bug>.
-Do not edit code. Write .agent_notes/scout.md.
+/cap-code Map the files and flow related to <feature/bug>, then prepare concise implementation notes.
 ```
 
-Captain pane:
-
-```text
-Read .agent_notes/scout.md.
-Implement <feature/bug fix> using only the relevant findings.
-Tell me which findings you used.
-```
+Then the captain pane reads the note under `.agent_notes/` and continues automatically. Add `-p` if you want Plannotator approval before implementation.
 
 ### B. External docs research
 
-Scout pane:
-
 ```text
-/skill:docs-research
-Research official docs for <library/API/topic>.
-Summarize only what matters to this repo in .agent_notes/docs_research.md.
-Do not edit source files.
+/cap-spy Research official docs for <library/API/topic> and summarize only what matters to this repo.
 ```
 
-Captain pane:
-
-```text
-Read .agent_notes/docs_research.md and .agent_notes/scout.md if present.
-Implement the smallest correct change.
-```
+Then ask the captain to use `.agent_notes/docs_research.md` for the implementation plan.
 
 ### C. Test failure triage
 
@@ -157,22 +139,13 @@ Shell pane:
 <run your test command> 2>&1 | tee tmp/test_output.log
 ```
 
-Scout pane:
+Pi pane:
 
 ```text
-/skill:test-triage
-Read tmp/test_output.log.
-Find the first meaningful failure and likely root cause.
-Write .agent_notes/test_triage.md.
-Do not edit code.
+/cap-test Read tmp/test_output.log and identify the first meaningful failure and likely root cause.
 ```
 
-Captain pane:
-
-```text
-Read .agent_notes/test_triage.md.
-Fix the smallest likely cause and tell me what test to rerun.
-```
+Then ask the captain to use `.agent_notes/test_triage.md`.
 
 ### D. Diff review before commit
 
@@ -183,31 +156,20 @@ git diff --stat
 git diff
 ```
 
-Scout pane:
+Pi pane:
 
 ```text
-/skill:diff-review
-Review the current git diff.
-Look for bugs, broken imports, missing tests, duplicated logic, and scope creep.
-Write .agent_notes/review.md.
-Do not edit files.
+/cap-rev Review the current git diff. Look for bugs, broken imports, missing tests, duplicated logic, and scope creep.
 ```
 
-Captain pane:
-
-```text
-Read .agent_notes/review.md.
-Address only valid must-fix items. Do not expand the scope.
-```
+Then ask the captain to address only valid must-fix items from `.agent_notes/review.md`.
 
 ### E. Handoff compression
 
-If several scouts wrote notes, ask one scout to compress them:
+If several helpers wrote notes, compress them:
 
 ```text
-/skill:handoff-to-captain
-Read .agent_notes/scout.md and .agent_notes/docs_research.md.
-Create .agent_notes/handoff_to_captain.md with a compact implementation brief.
+/cap-spy Combine .agent_notes/scout.md and .agent_notes/docs_research.md into a compact captain brief under .agent_notes/handoff_to_captain.md.
 ```
 
 Then give only the handoff to the captain.

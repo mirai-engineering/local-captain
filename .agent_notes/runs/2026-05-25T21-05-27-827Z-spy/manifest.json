@@ -1,0 +1,27 @@
+{
+  "runId": "2026-05-25T21-05-27-827Z-spy",
+  "createdAt": "2026-05-25T21:05:27.827Z",
+  "projectRoot": "/Users/brunocopa/Public/Git/Mirai/Local_Captain",
+  "workflow": "spy",
+  "command": "cap-spy",
+  "continuationMode": "plannotator",
+  "scoutRole": "docs-research",
+  "captainName": "spy",
+  "task": "look into https://github.com/nicobailon/pi-subagents/tree/main and evaluate if it's better to create a more \"deterministic\" repo with .ts files for the local captain repo or keep the docs-based approach + 1 .ts extension",
+  "notePath": ".agent_notes/docs_research.md",
+  "captainPaneId": "%0",
+  "split": "horizontal",
+  "brain": "scout",
+  "paths": {
+    "runDir": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-05-27-827Z-spy",
+    "manifest": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-05-27-827Z-spy/manifest.json",
+    "status": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-05-27-827Z-spy/status.json",
+    "result": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-05-27-827Z-spy/result.json",
+    "deliveryClaim": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-05-27-827Z-spy/delivery.claim",
+    "delivered": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-05-27-827Z-spy/delivered.json",
+    "helperPrompt": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-05-27-827Z-spy/helper-prompt.md",
+    "captainFollowup": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-05-27-827Z-spy/captain-followup.md",
+    "session": ".agent_notes/runs/2026-05-25T21-05-27-827Z-spy/helper-session.jsonl",
+    "wrapper": "/Users/brunocopa/Public/Git/Mirai/Local_Captain/.agent_notes/runs/2026-05-25T21-05-27-827Z-spy/run-helper.sh"
+  }
+}
