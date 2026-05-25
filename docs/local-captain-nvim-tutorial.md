@@ -29,30 +29,29 @@ The extension creates the preferred layout for you:
 
 ```text
 ┌──────────────────────────────┬──────────────────────────────┐
-│ Neovim                       │ Shell / tests / git          │
-│ nvim .                       │                              │
+│ Shell / tests / git          │ Neovim                       │
+│                              │ nvim .                       │
 ├──────────────────────────────┴──────────────────────────────┤
 │ Captain Pi                                                   │
 │ strong model + /cap-* commands                               │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-When you run `/cap-code`, `/cap-spy`, `/cap-test`, or `/cap-rev`, a visible helper Pi pane is added to the bottom agent row. It defaults to scout-gemma context gathering unless you use `--no-scout`. When the helper note is non-empty and stable for one polling interval, or when the helper exits, Local Captain sends a role-specific follow-up prompt back to the original captain pane exactly once. Default/yolo mode continues into the requested role objective automatically; add `-p` for Plannotator human-in-the-loop planning.
+When you run the first scout-first `/cap-code`, `/cap-spy`, `/cap-test`, or `/cap-rev`, a visible helper Pi pane is added to the bottom agent row. The normal running layout becomes:
+
+```text
+┌──────────────────────────────┬──────────────────────────────┐
+│ Shell / tests / git          │ Neovim                       │
+├──────────────────────────────┼──────────────────────────────┤
+│ Captain Pi                   │ Helper Gemma                 │
+└──────────────────────────────┴──────────────────────────────┘
+```
+
+The helper defaults to scout-gemma context gathering unless you use `--no-scout`. When the helper note is non-empty and stable for one polling interval, or when the helper exits, Local Captain sends a role-specific follow-up prompt back to the original captain pane exactly once. Default/yolo mode continues into the requested role objective automatically; add `-p` for Plannotator human-in-the-loop planning.
 
 Keep the captain pane idle while a helper is running; otherwise the follow-up prompt may arrive in the middle of whatever you typed. Each run creates `.agent_notes/runs/<run-id>/`; see `docs/local-captain-lifecycle.md` for debugging failed handoffs.
 
-Use more helper panes only when the jobs are independent.
-
-Good reasons for an extra helper pane:
-
-- scout-gemma maps repo code before the dev captain implements;
-- docs research gathers official API context;
-- test triage reads long logs;
-- review independently checks a finished diff.
-
-Bad reason:
-
-- spawning agents just because it looks cool.
+Local Captain uses one reusable helper pane. If that pane is busy, wait for it, close/clear it if stale, or run with `--no-scout`; the extension should not create a fifth pane.
 
 ## 2. Start Neovim
 
@@ -96,10 +95,12 @@ You normally do not start scout panes by hand. Use role-captain commands:
 
 ```text
 /cap-code Implement <feature/bug> after mapping the relevant files.
-/cap-spy Map or research <library/API/topic> and write concise notes.
-/cap-test Read tmp/test_output.log and identify the first meaningful failure.
-/cap-rev Review the current git diff for bugs, tests, and docs gaps.
+/cap-spy Inspect a new repo, URL, library/API, or unfamiliar area; summarize what matters and next steps.
+/cap-test Inspect tests/logs/repo context; triage failures and focused verification.
+/cap-rev Review the current diff/code for bugs, regressions, missing tests, and scope creep.
 ```
+
+Use `/cap-spy` when you are starting in a new repo or evaluating external context and want understanding before action. Use `/cap-code` when you expect the captain to change files. Use `/cap-test` for failures/verification, and `/cap-rev` for code review before commit.
 
 Default behavior uses scout-gemma for initial context gathering and then captain continuation. Use direct captain mode only when the plan is already known:
 
@@ -115,23 +116,31 @@ Use Plannotator mode when you want a browser-reviewed plan before implementation
 
 ## 5. Common workflows
 
-### A. Repo discovery before implementation
+### A. New repo or unfamiliar area discovery
 
 ```text
-/cap-code Map the files and flow related to <feature/bug>, then prepare concise implementation notes.
+/cap-spy Inspect this repo/subsystem and summarize its structure, key workflows, risks, and recommended next steps.
 ```
 
-Then the captain pane reads the note under `.agent_notes/` and continues automatically. Add `-p` if you want Plannotator approval before implementation.
+Use this before deciding whether to implement anything. The captain pane reads `.agent_notes/docs_research.md` and produces a concise summary/next-step recommendation.
 
-### B. External docs research
+### B. Repo discovery before implementation
 
 ```text
-/cap-spy Research official docs for <library/API/topic> and summarize only what matters to this repo.
+/cap-code Map the files and flow related to <feature/bug>, then implement the smallest safe change.
 ```
 
-Then ask the captain to use `.agent_notes/docs_research.md` for the implementation plan.
+Use this when you already know you want a change. The captain pane reads the note under `.agent_notes/` and continues automatically. Add `-p` if you want Plannotator approval before implementation.
 
-### C. Test failure triage
+### C. External docs or URL research
+
+```text
+/cap-spy Research official docs or this URL for <library/API/topic> and summarize only what matters to this repo.
+```
+
+Then ask the captain to use `.agent_notes/docs_research.md` for the implementation plan if a change is needed.
+
+### D. Test failure triage
 
 Shell pane:
 
@@ -147,7 +156,7 @@ Pi pane:
 
 Then ask the captain to use `.agent_notes/test_triage.md`.
 
-### D. Diff review before commit
+### E. Diff review before commit
 
 Shell pane:
 
@@ -164,7 +173,7 @@ Pi pane:
 
 Then ask the captain to address only valid must-fix items from `.agent_notes/review.md`.
 
-### E. Handoff compression
+### F. Handoff compression
 
 If several helpers wrote notes, compress them:
 

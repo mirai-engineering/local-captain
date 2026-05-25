@@ -31,9 +31,9 @@ Rules:
 - should produce concise, path-based notes;
 - should not invent architecture or implement changes.
 
-### `dev` captain
+### `dev` captain: `/cap-code`
 
-Development role for implementation planning and execution. It should use the stronger captain model for synthesis and edits.
+Development role for implementation planning and execution. Use this when the expected outcome is a code/docs/config change, not just a summary. It scouts relevant files and risks first, then the captain implements, verifies, and reports the diff.
 
 Recommended use:
 
@@ -41,21 +41,39 @@ Recommended use:
 /cap-code Implement X after mapping the relevant files and risks.
 ```
 
+Good fits:
+
+- implement a small feature or bug fix;
+- update docs after inspecting the repo flow;
+- apply an approved plan from `.agent_notes/`;
+- refactor a narrow code path with focused verification.
+
 Default behavior starts with scout-gemma context gathering. If the plan is already approved, use direct captain mode:
 
 ```text
 /cap-code --no-scout -b cap Implement the approved plan from .agent_notes/handoff_to_captain.md.
 ```
 
-### `docs` captain
+### `spy` captain: `/cap-spy`
 
-Research role for external docs, APIs, dependencies, and web context.
+Discovery/research role for new repos, unfamiliar code areas, URLs, official docs, APIs, dependencies, and context compression. Use this when the main goal is to understand and summarize before deciding what to do next.
 
 Recommended use:
 
 ```text
+/cap-spy Inspect this new repo and summarize its structure, key workflows, risks, and recommended next steps.
 /cap-spy Research official docs for X and summarize what applies to this repo.
 ```
+
+Good fits:
+
+- first pass on a new repository;
+- evaluating a GitHub URL, library, API, or framework docs;
+- mapping an unfamiliar subsystem before planning;
+- turning scattered notes into a concise captain brief;
+- comparing implementation approaches before choosing one.
+
+The output should be a concise summary plus next steps, not a code change unless the original task explicitly asks for a docs/repo update.
 
 For planning-heavy work, request Plannotator explicitly:
 
@@ -65,9 +83,9 @@ For planning-heavy work, request Plannotator explicitly:
 
 The helper researches and writes its `.agent_notes/` note; after the note is stable or the helper exits, the captain pane enters Plannotator mode, creates a plan, and submits it with `plannotator_submit_plan`. Approval, feedback, denial, and execution follow the default Plannotator flow.
 
-### `test` captain
+### `test` captain: `/cap-test`
 
-Verification role for logs, failing tests, and test strategy.
+Verification role for available tests, logs, failing commands, and test strategy. Use this when something is red, flaky, unclear, or needs a focused verification path.
 
 Recommended use:
 
@@ -75,15 +93,29 @@ Recommended use:
 /cap-test Read tmp/test_output.log and identify the first meaningful failure.
 ```
 
-### `review` captain
+Good fits:
 
-Independent diff reviewer after implementation.
+- triage a long test log without losing the first real failure;
+- identify whether a failure is import/config, assertion, schema/type drift, environment, flaky, or unknown;
+- propose the smallest fix or verification command;
+- apply a focused fix when the task explicitly asks for it.
+
+### `review` captain: `/cap-rev`
+
+Code-review role for the current diff or a specific code path. Use this after implementation or before committing when you want a second set of eyes on correctness and maintainability.
 
 Recommended use:
 
 ```text
 /cap-rev Review the current git diff for correctness, tests, security, and docs gaps.
 ```
+
+Good fits:
+
+- review `git diff` for bugs, regressions, missing tests, broken imports, and edge cases;
+- check for unnecessary complexity, duplicated logic, and scope creep;
+- verify the implementation matches the requested plan;
+- summarize prioritized findings or apply only requested safe cleanup fixes.
 
 ## When multiple agents make sense
 
@@ -107,14 +139,14 @@ Avoid:
 
 ## Recommended pane usage
 
-Normal setup:
+Normal setup after `/cap-start` and the first scout-first `/cap-*` run:
 
 - one main captain pane;
+- one reusable helper pane for scout-gemma/review/test/docs work;
 - one Neovim pane;
-- one shell/test/git pane;
-- optionally one visible helper pane for scout-gemma or review.
+- one shell/test/git pane.
 
-Multiple helper panes are allowed but should be rare and explicitly confirmed. The hard safety limit remains 3 helper panes. Keep the captain pane idle while a helper is running so the automatic follow-up prompt lands cleanly. Each run has a debug directory under `.agent_notes/runs/<run-id>/`; see `docs/local-captain-lifecycle.md`.
+Do not fan out arbitrary helper panes. Local Captain reuses the single helper pane when it is idle and refuses to create another helper pane while it is busy. Keep the captain pane idle while a helper is running so the automatic follow-up prompt lands cleanly. Each run still has its own debug directory under `.agent_notes/runs/<run-id>/`; see `docs/local-captain-lifecycle.md`.
 
 ## Handoff note shape
 

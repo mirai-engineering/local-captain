@@ -61,26 +61,35 @@ Inside Pi, create the workspace layout:
 /cap-start
 ```
 
-This creates panes for:
+This creates the managed cockpit:
 
-- captain Pi: current pane
-- Neovim: `nvim .`
-- shell/tests/git
+- top-left shell/tests/git
+- top-right Neovim: `nvim .`
+- bottom captain Pi: current pane
+
+The first scout-first `/cap-*` command splits the bottom row once to add the reusable helper/Gemma pane, yielding the normal 2x2 layout. Local Captain should not create more than one helper pane.
 
 Run role-captain workflows:
 
 ```text
 /cap-code Implement X after mapping the relevant code paths.
-/cap-spy Map the relevant code paths and write concise notes.
-/cap-test Read tmp/test_output.log and triage the first meaningful failure.
-/cap-rev Review the current git diff for bugs, tests, and docs gaps.
+/cap-spy Inspect a new repo, URL, docs, or unfamiliar area and summarize what matters plus next steps.
+/cap-test Inspect available tests/logs/repo context, then triage failures and focused verification.
+/cap-rev Review the current diff/code for bugs, regressions, test gaps, and unnecessary complexity.
 ```
 
-By default, role requests use scout-gemma first for low-cost read/search work, then the captain pane continues automatically. The scout is read-only and writes notes under `.agent_notes/`. The helper opens as a visible Pi pane; when the expected note is non-empty and stable for one polling interval, or when the helper exits, Local Captain sends a role-specific follow-up prompt back to the original captain pane exactly once. Keep the captain pane idle while the helper runs so the follow-up lands cleanly.
+Command intent:
+
+- `/cap-code`: use when you expect a code/docs change. It scouts first, then the captain implements or plans.
+- `/cap-spy`: use when you are entering a new repo, evaluating a URL/library/API, mapping unfamiliar code, or compressing context. It scouts/researches first, then the captain produces a concise summary and recommended next steps.
+- `/cap-test`: use when tests fail or verification is unclear. It inspects logs/tests/repo context, then identifies the first meaningful failure, root cause, and smallest verification/fix path.
+- `/cap-rev`: use as code review. It inspects the current diff or target code for correctness, regressions, missing tests, security/edge cases, and scope creep; it summarizes findings or applies requested safe fixes.
+
+By default, role requests use scout-gemma first for low-cost read/search work, then the captain pane continues automatically. The scout is read-only and writes notes under `.agent_notes/`. The helper opens as a visible Pi pane; when the expected note is non-empty and stable for one polling interval, or when the helper exits, Local Captain sends a role-specific follow-up prompt back to the original captain pane exactly once. Keep the captain pane idle while the helper runs so the follow-up lands cleanly. After the helper exits, that same helper pane becomes idle and is reused by the next scout-first run.
 
 Default mode is **yolo**: after Gemma scouting, the captain executes the requested role objective automatically. Add `-p`/`--plannotator` for human-in-the-loop planning: Gemma scouts first, then the captain enters Plannotator mode, creates a plan under `plans/`, and submits it with `plannotator_submit_plan`. Run directories and failed handoff debugging are documented in `docs/local-captain-lifecycle.md`.
 
-Only the captain Pi pane should start helper panes; helper/scout panes must do their assigned task directly and ask the captain/user if another helper is truly needed.
+Only the captain Pi pane should start the helper pane; helper/scout panes must do their assigned task directly and ask the captain/user if more context is needed. If the helper pane is busy, Local Captain refuses to create another pane; wait for it, close/clear it if stale, or use `--no-scout`.
 
 Use direct captain mode only when you already have context and want the strong model immediately. `--no-scout` stays in the current captain pane and does not spawn a helper:
 
@@ -93,8 +102,8 @@ Use direct captain mode only when you already have context and want the strong m
 ```text
 -b, --brain scout|cap|default   choose model preset
 -n, --note <path>               write to a custom .agent_notes/ path
--v, --vertical                  split helper below the target pane
--h, --horizontal                split helper to the right of the target pane
+-v, --vertical                  initial helper split preference: below the captain pane
+-h, --horizontal                initial helper split preference: right of the captain pane
 -y, --yes                       skip confirmation for this command
 -m, --model <model>             explicit model override
 --no-scout                      skip scout-gemma and run direct captain mode in this pane
@@ -105,9 +114,10 @@ Examples:
 
 ```text
 /cap-code Map and implement a small README wording fix.
-/cap-spy Map the Local Captain extension flow and write concise notes.
-/cap-test Read tmp/test_output.log and fix the first meaningful failure.
-/cap-rev Review this diff and apply minimal safe cleanup fixes.
+/cap-spy Inspect this new repo and summarize structure, risks, and next steps.
+/cap-spy Research this GitHub URL or API docs and summarize what applies here.
+/cap-test Read tmp/test_output.log, find the first meaningful failure, and suggest the smallest fix/verification.
+/cap-rev Review this diff for bugs, regressions, missing tests, and unnecessary complexity.
 /cap-code --no-scout -b cap Implement the plan from .agent_notes/handoff_to_captain.md.
 /cap-code -p Research the relevant repo files, then create and submit a reviewed plan before implementation.
 ```

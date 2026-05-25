@@ -13,7 +13,7 @@ Separation of concerns:
 
 - The main captain/human owns design, implementation decisions, and commits.
 - Scout-gemma helpers gather context and write notes under `.agent_notes/`.
-- Only the main captain pane may start helper panes. Helper panes must not call `spawn_local_captain_agent` or `/cap-*`; they should ask the captain/user if another helper is truly needed.
+- Only the main captain pane may start the reusable helper pane. Helper panes must not call `spawn_local_captain_agent` or `/cap-*`; they should complete their assigned note and ask the captain/user if more context is truly needed.
 - Reviewer/test/docs helpers are scoped verification or research roles.
 
 Safety defaults:
