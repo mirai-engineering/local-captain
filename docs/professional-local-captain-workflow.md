@@ -148,6 +148,27 @@ Normal setup after `/cap-start` and the first scout-first `/cap-*` run:
 
 Do not fan out arbitrary helper panes. Local Captain reuses the single helper pane when it is idle and refuses to create another helper pane while it is busy. Keep the captain pane idle while a helper is running so the automatic follow-up prompt lands cleanly. Each run still has its own debug directory under `.agent_notes/runs/<run-id>/`; see `docs/local-captain-lifecycle.md`.
 
+Use `/cap-status` whenever the tmux title is unclear. It prints the saved Local Captain state, helper pane id, expected note, latest run status, latest result, and current panes. Pane titles are treated as helpful UI, not the only source of truth.
+
+`/cap-start` and `/cap-*` also ensure `.agent_notes/` and `.pi/` are present in `.gitignore`, so local handoffs and project-local Pi settings do not accidentally enter commits.
+
+## Package readiness
+
+Local Captain is now structured to become a Pi package while keeping the current MVP workflow intact:
+
+- `package.json` declares `pi.extensions` and `pi.skills`.
+- `extensions/local-captain-tmux.ts` mirrors the working extension.
+- `skills/` contains package-level skill copies.
+- `examples/basic-repo/` and `test/` document local validation.
+
+Validate locally before any npm/GitHub release:
+
+```sh
+pi install /Users/brunocopa/Public/Git/Mirai/Local_Captain
+```
+
+Then reload Pi, run `/cap-start`, run a scout-first workflow, and check `/cap-status`.
+
 ## Handoff note shape
 
 Every helper note should include:

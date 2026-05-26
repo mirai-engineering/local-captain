@@ -1,0 +1,9 @@
+# Local Captain runtime/local project state
+.agent_notes/
+.pi/
+
+# Legacy misplaced Local Captain helper notes
+scout.md
+docs_research.md
+test_triage.md
+review.md

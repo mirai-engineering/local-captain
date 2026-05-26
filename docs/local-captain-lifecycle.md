@@ -30,10 +30,13 @@ The main note still uses the workflow path, such as `.agent_notes/scout.md` or `
 5. The wrapper waits until the note is non-empty and stable for one polling interval.
 6. The wrapper atomically claims delivery and sends `@.agent_notes/runs/<run-id>/captain-followup.md` to the original captain pane.
 7. If the helper exits before writing a note, the wrapper writes a fallback note with debug paths and still delivers the follow-up.
+8. If the helper remains open but does not write the note before `LOCAL_CAPTAIN_NOTE_TIMEOUT_SECONDS` seconds, the wrapper writes a timeout note and still delivers the follow-up.
 
 Delivery is exactly-once per run. Pane reuse does not reuse run artifacts: every `/cap-*` scout-first command gets a fresh `.agent_notes/runs/<run-id>/`. If `tmux send-keys` fails, the helper pane prints the exact follow-up path to paste manually.
 
 If the helper pane is busy, Local Captain refuses to create another helper pane. Wait for the current helper to exit, close the pane if it is stale, or use `--no-scout` when you already have enough context.
+
+Local Captain also writes `.agent_notes/local-captain-state.json` for `/cap-status`. This state file is only a UI/status aid; the authoritative per-run artifacts remain under `.agent_notes/runs/<run-id>/`.
 
 ## Edge cases
 
@@ -41,7 +44,9 @@ If the helper pane is busy, Local Captain refuses to create another helper pane.
 - **Helper pane busy:** Local Captain refuses to create a second helper pane; wait, close/clear the stale pane, or use `--no-scout`.
 - **Helper pane closed manually:** the next scout-first run recreates the single helper pane.
 - **Stale helper process/title:** close the helper pane with `Ctrl-b x` or clear it back to a shell before retrying.
-- **Command from helper pane:** `LOCAL_CAPTAIN_CHILD=1` makes `/cap-*` and `spawn_local_captain_agent` refuse; helpers should finish their assigned note instead.
+- **Command from helper pane:** `LOCAL_CAPTAIN_CHILD=1` hides the recursive helper-spawn tool and makes `/cap-*` commands refuse; helpers should finish their assigned note instead.
+- **Scout stops without note:** the timeout watcher writes a timeout note and triggers captain continuation. Configure the timeout with `LOCAL_CAPTAIN_NOTE_TIMEOUT_SECONDS`.
+- **Pane title drift:** run `/cap-status`; Local Captain keeps state under `.agent_notes/local-captain-state.json` and does not rely only on visible tmux titles.
 
 ## Debugging failed handoff
 

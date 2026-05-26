@@ -217,5 +217,5 @@ Before asking the captain to implement:
 Before commit:
 
 - Run relevant tests.
-- Ask a scout for `/skill:diff-review` if the diff is non-trivial.
+- Ask a scout for `/skill:review-scout` if the diff is non-trivial.
 - Have the captain address only valid review items.

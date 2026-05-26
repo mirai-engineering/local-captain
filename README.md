@@ -46,6 +46,21 @@ Roles:
 
 Coordination happens through markdown files under `.agent_notes/`, not free-form agent chatter.
 
+## Package-ready install
+
+During MVP development, the working extension may still be loaded from `~/.pi/agent/extensions/local-captain-tmux.ts`. This repo is also shaped as a Pi package:
+
+```sh
+pi install /Users/brunocopa/Public/Git/Mirai/Local_Captain
+```
+
+The package manifest exposes:
+
+- `extensions/local-captain-tmux.ts`
+- `skills/`
+
+Keep the MVP stable before publishing to npm. Use local install validation first.
+
 ## Quick workflow
 
 Start tmux and Pi:
@@ -76,6 +91,7 @@ Run role-captain workflows:
 /cap-spy Inspect a new repo, URL, docs, or unfamiliar area and summarize what matters plus next steps.
 /cap-test Inspect available tests/logs/repo context, then triage failures and focused verification.
 /cap-rev Review the current diff/code for bugs, regressions, test gaps, and unnecessary complexity.
+/cap-status Show current mode, helper pane, expected note, latest run, and follow-up status.
 ```
 
 Command intent:
@@ -87,9 +103,16 @@ Command intent:
 
 By default, role requests use scout-gemma first for low-cost read/search work, then the captain pane continues automatically. The scout is read-only and writes notes under `.agent_notes/`. The helper opens as a visible Pi pane; when the expected note is non-empty and stable for one polling interval, or when the helper exits, Local Captain sends a role-specific follow-up prompt back to the original captain pane exactly once. The captain should then answer in the terminal directly; for `/cap-spy`, that means a concise summary and next steps, not making you open the research file manually. Keep the captain pane idle while the helper runs so the follow-up lands cleanly. After the helper exits, that same helper pane becomes idle and is reused by the next scout-first run.
 
-Default mode is **yolo**: after Gemma scouting, the captain executes the requested role objective automatically. Add `-p`/`--plannotator` for human-in-the-loop planning: Gemma scouts first, then the captain enters Plannotator mode, creates a plan under `plans/`, and submits it with `plannotator_submit_plan`. Run directories and failed handoff debugging are documented in `docs/local-captain-lifecycle.md`.
+Default mode is **yolo**: after Gemma scouting, the captain executes the requested role objective automatically. Add `-p`/`--plannotator` for human-in-the-loop planning: Gemma scouts first, then the captain enters Plannotator mode, creates a plan under `plans/`, and submits it with `plannotator_submit_plan`. Run directories and failed handoff debugging are documented in `docs/local-captain-lifecycle.md`. If a smaller Scout model stops before writing its note, the wrapper writes a timeout note after `LOCAL_CAPTAIN_NOTE_TIMEOUT_SECONDS` seconds, then delivers the captain follow-up so the flow does not hang forever.
 
 Only the captain Pi pane should start the helper pane; helper/scout panes must do their assigned task directly and ask the captain/user if more context is needed. If the helper pane is busy, Local Captain refuses to create another pane; wait for it, close/clear it if stale, or use `--no-scout`.
+
+`/cap-start` and `/cap-*` automatically ensure Local Captain runtime folders are gitignored:
+
+```gitignore
+.agent_notes/
+.pi/
+```
 
 Use direct captain mode only when you already have context and want the strong model immediately. `--no-scout` stays in the current captain pane and does not spawn a helper:
 
@@ -155,10 +178,10 @@ Future local-inference option: Pi can also target a llama.cpp OpenAI-compatible 
 
 Project-local Pi skills live in `.pi/skills/`:
 
-- `repo-scout`
-- `docs-research`
-- `test-triage`
-- `diff-review`
+- `code-scout`
+- `research-scout`
+- `test-scout`
+- `review-scout`
 - `handoff-to-captain`
 
 If Pi does not auto-load local skills, start it with:

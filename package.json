@@ -1,0 +1,31 @@
+{
+  "name": "pi-local-captain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Captain tmux workflows for Pi: one captain pane, one reusable Scout helper, docs-first handoffs.",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "local-captain",
+    "tmux",
+    "agent-workflow"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "scripts": {
+    "check": "node --check extensions/local-captain-tmux.ts",
+    "smoke": "node --check extensions/local-captain-tmux.ts"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": ">=0.75.0",
+    "typebox": ">=1.0.0"
+  },
+  "devDependencies": {}
+}
